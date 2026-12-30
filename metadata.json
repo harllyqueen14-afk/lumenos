@@ -1,0 +1,6 @@
+{
+  "name": "LIQUID OS",
+  "description": "Milestone 1 foundation for LIQUID OS: a modular Android Jetpack Compose Liquid Glass design system with translucent surfaces, dynamic theming, and an interactive preview studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
