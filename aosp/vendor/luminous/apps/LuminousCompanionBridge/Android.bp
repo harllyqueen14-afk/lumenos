@@ -1,0 +1,9 @@
+//
+// LUMINOUS OS — Shared System Bridge Library (Soong)
+//
+
+android_library {
+    name: "LuminousCompanionBridge",
+    srcs: ["src/**/*.kt"],
+    sdk_version: "system_current",
+}

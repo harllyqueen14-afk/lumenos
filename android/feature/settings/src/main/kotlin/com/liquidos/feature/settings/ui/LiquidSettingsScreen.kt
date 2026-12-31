@@ -65,6 +65,8 @@ fun LiquidSettingsScreen(
     hasUsageAccess: Boolean = false,
     motionPresetLabel: String = "Fluid",
     reducedMotion: Boolean = false,
+    profileName: String = "Guest Profile",
+    osModeLabel: String = "User-Space Shell (Launcher Mode)",
     onToggleDarkMode: (Boolean) -> Unit,
     onToggleDynamicColor: (Boolean) -> Unit,
     onSelectWallpaper: (WallpaperPreset) -> Unit,
@@ -77,6 +79,8 @@ fun LiquidSettingsScreen(
     onOpenUsageAccessSettings: () -> Unit = {},
     onOpenSystemHealth: () -> Unit = {},
     onOpenSystemSettings: () -> Unit,
+    onReplayFirstBootSetup: () -> Unit = {},
+    onRebootDevice: () -> Unit = {},
     onClose: () -> Unit,
 ) {
     val isDark = LiquidThemeDefaults.colors.isDark
@@ -125,12 +129,13 @@ fun LiquidSettingsScreen(
             }
         }
 
-        // LUMENOS Profile / System Card
+        // LUMINOUS Profile / System Card
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
                 .background(cardColor)
+                .clickable { onOpenSystemHealth() }
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -149,8 +154,8 @@ fun LiquidSettingsScreen(
                 Icon(Icons.Rounded.Smartphone, contentDescription = null, tint = Color.White)
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text("LUMENOS", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = textPrimary)
-                Text("Liquid Glass · Version 1.0", fontSize = 13.sp, color = textSecondary)
+                Text("LUMINOUS · $profileName", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = textPrimary)
+                Text(osModeLabel, fontSize = 13.sp, color = textSecondary)
             }
             Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = textSecondary)
         }
@@ -182,15 +187,19 @@ fun LiquidSettingsScreen(
             IosToggleRow(Icons.Rounded.Speed, Color(0xFF8E8E93), "Reduce Motion", reducedMotion, textPrimary, onToggleReducedMotion)
         }
 
-        // Group 3: Roles & System
+        // Group 3: OS Mode, Roles & System
         IosSettingsGroup(cardColor = cardColor) {
-            IosNavRow(Icons.Rounded.Home, Color(0xFF34C759), "Default Home App", if (isDefaultHome) "LUMENOS" else "Set", textPrimary, textSecondary, onRequestHomeRole)
+            IosNavRow(Icons.Rounded.Home, Color(0xFF34C759), "Default Home App", if (isDefaultHome) "LUMINOUS" else "Set", textPrimary, textSecondary, onRequestHomeRole)
             IosDivider(dividerColor)
             IosNavRow(Icons.Rounded.Shield, Color(0xFFFF9500), "Permissions", if (hasWriteSettings && hasOverlayPermission) "Ready" else "Review", textPrimary, textSecondary, onOpenOverlaySettings)
             IosDivider(dividerColor)
             IosNavRow(Icons.Rounded.Layers, Color(0xFF5856D6), "Usage Access (Recents)", if (hasUsageAccess) "Allowed" else "Grant", textPrimary, textSecondary, onOpenUsageAccessSettings)
             IosDivider(dividerColor)
-            IosNavRow(Icons.Rounded.Shield, Color(0xFF34C759), "System Readiness", "Inspect", textPrimary, textSecondary, onOpenSystemHealth)
+            IosNavRow(Icons.Rounded.Shield, Color(0xFF34C759), "OS Mode & Readiness", "Inspect", textPrimary, textSecondary, onOpenSystemHealth)
+            IosDivider(dividerColor)
+            IosNavRow(Icons.Rounded.Smartphone, Color(0xFF007AFF), "Replay First-Boot Setup", "OOBE", textPrimary, textSecondary, onReplayFirstBootSetup)
+            IosDivider(dividerColor)
+            IosNavRow(Icons.Rounded.Settings, Color(0xFFFF3B30), "Restart Device", "System", textPrimary, textSecondary, onRebootDevice)
             IosDivider(dividerColor)
             IosNavRow(Icons.Rounded.Settings, Color(0xFF8E8E93), "Android Settings", "Open", textPrimary, textSecondary, onOpenSystemSettings)
         }

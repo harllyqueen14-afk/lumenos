@@ -1,0 +1,9 @@
+//
+// LUMINOUS OS — Root Vendor Soong Namespace Anchor (Android 15 AOSP)
+// Subdirectories define Android.bp modules for system apps, RRO overlays,
+// privileged permissions, sysconfig, and bootanimation media.
+//
+
+soong_namespace {
+    imports: [],
+}

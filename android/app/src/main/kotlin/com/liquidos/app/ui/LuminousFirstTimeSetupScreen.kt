@@ -65,6 +65,9 @@ private const val TOTAL_STEPS = 8
 fun LuminousFirstTimeSetupScreen(
     onFinished: (FirstTimeSetupProfile) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenWifiSettings: () -> Unit = {},
+    onOpenMobileSettings: () -> Unit = {},
+    onOpenDateTimeSettings: () -> Unit = {},
 ) {
     var step by remember { mutableIntStateOf(0) }
     var profile by remember { mutableStateOf(FirstTimeSetupProfile()) }
@@ -198,7 +201,11 @@ fun LuminousFirstTimeSetupScreen(
                             )
                         }
                         3 -> {
-                            StepHeader("Wi-Fi Network", "Connect now or skip to set up later.")
+                            StepHeader("Wi-Fi Network", "Connect using system Wi-Fi or skip for later.")
+                            ChoiceRow("Open Android Wi-Fi Panel", profile.wifiNetwork == "System Wi-Fi") {
+                                profile = profile.copy(wifiNetwork = "System Wi-Fi")
+                                onOpenWifiSettings()
+                            }
                             listOf("Luminous Fiber 5G", "Studio Glass", "Aurora Mesh", "Guest Lounge")
                                 .forEach { net ->
                                     ChoiceRow(net, profile.wifiNetwork == net) {
@@ -207,7 +214,11 @@ fun LuminousFirstTimeSetupScreen(
                                 }
                         }
                         4 -> {
-                            StepHeader("Cellular & SIM", "Configure SIM or continue with Wi-Fi only.")
+                            StepHeader("Cellular & SIM", "Configure eSIM/SIM or continue with Wi-Fi only.")
+                            ChoiceRow("Configure Mobile Network / eSIM", profile.simMode == "system_sim") {
+                                profile = profile.copy(simMode = "system_sim")
+                                onOpenMobileSettings()
+                            }
                             ChoiceRow("Set Up eSIM", profile.simMode == "esim") {
                                 profile = profile.copy(simMode = "esim")
                             }
@@ -220,6 +231,9 @@ fun LuminousFirstTimeSetupScreen(
                         }
                         5 -> {
                             StepHeader("Date, Time & Preferences", "Configure clock format and defaults.")
+                            ChoiceRow("Open System Date & Time Settings", false) {
+                                onOpenDateTimeSettings()
+                            }
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,

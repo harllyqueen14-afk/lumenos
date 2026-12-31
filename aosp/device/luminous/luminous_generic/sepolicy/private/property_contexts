@@ -1,0 +1,3 @@
+# LUMINOUS OS property contexts (system_ext)
+ro.luminous.            u:object_r:luminous_prop:s0
+persist.sys.luminous.   u:object_r:luminous_prop:s0

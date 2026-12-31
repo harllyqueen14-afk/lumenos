@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.luminous.settings.provider">
+
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+
+    <application
+        android:label="LUMINOUS OS Preferences"
+        android:supportsRtl="true">
+
+        <!-- Integrates LUMINOUS OS Settings directly inside AOSP Settings homepage/system menu -->
+        <activity
+            android:name="com.luminous.settings.LuminousSettingsExtensionActivity"
+            android:exported="true"
+            android:label="LUMINOUS OS"
+            android:theme="@android:style/Theme.DeviceDefault.Settings">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="com.android.settings.category"
+                android:value="com.android.settings.category.ia.system" />
+            <meta-data
+                android:name="com.android.settings.summary"
+                android:value="Liquid Glass theme, HarmonyOS motion feel, Control Center, and Setup" />
+        </activity>
+    </application>
+</manifest>

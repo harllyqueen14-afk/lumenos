@@ -1,0 +1,15 @@
+//
+// LUMINOUS OS — Privileged Permissions & Sysconfig Modules (Android 15)
+//
+
+prebuilt_etc {
+    name: "privapp-permissions-luminous.xml",
+    src: "privapp-permissions-luminous.xml",
+    sub_dir: "permissions",
+}
+
+prebuilt_etc {
+    name: "luminous-sysconfig.xml",
+    src: "luminous-sysconfig.xml",
+    sub_dir: "sysconfig",
+}

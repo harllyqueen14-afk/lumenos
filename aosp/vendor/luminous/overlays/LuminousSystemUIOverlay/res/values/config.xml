@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Clean iOS-style status bar without crowded carrier label -->
+    <bool name="config_showOperatorNameInStatusBar">false</bool>
+
+    <!-- Quick Settings grid aligned to LUMINOUS 4-column Control Center matrix -->
+    <integer name="quick_settings_num_columns">4</integer>
+    <integer name="quick_settings_max_rows">4</integer>
+</resources>

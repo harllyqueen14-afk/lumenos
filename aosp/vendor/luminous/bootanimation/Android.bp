@@ -1,0 +1,13 @@
+//
+// LUMINOUS OS — Official Pure-Black Optical Prism Boot Animation (Android 15)
+// Generated uncompressed archive (bootanimation.zip) via generate_bootanimation.py
+// Installed to /product/media/bootanimation.zip
+//
+
+prebuilt_etc {
+    name: "luminous_bootanimation",
+    src: "bootanimation.zip",
+    filename: "bootanimation.zip",
+    sub_dir: "media",
+    product_specific: true,
+}

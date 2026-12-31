@@ -1,5 +1,6 @@
 package com.liquidos.app
 
+import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 import android.provider.MediaStore
@@ -9,11 +10,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -27,10 +28,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.liquidos.app.system.LuminousDeviceAdminReceiver
+import com.liquidos.app.system.SetupWizardActivity
 import com.liquidos.app.ui.LiquidPreviewScreen
 import com.liquidos.app.ui.LumenHealthSheet
-import com.liquidos.app.ui.LumenSetupScreen
+import com.liquidos.app.ui.LuminousFirstTimeSetupScreen
 import com.liquidos.core.LumenPreferences
+import com.liquidos.core.PrivilegedOsBridge
 import com.liquidos.feature.controlcenter.data.SystemControlsBridge
 import com.liquidos.feature.controlcenter.model.ControlCenterUiState
 import com.liquidos.feature.controlcenter.ui.ControlCenterOverlay
@@ -40,6 +44,7 @@ import com.liquidos.feature.dynamicisland.model.IslandActivity
 import com.liquidos.feature.dynamicisland.ui.DynamicIslandCapsule
 import com.liquidos.feature.launcher.ui.LauncherViewModel
 import com.liquidos.feature.launcher.ui.LiquidHomeScreen
+import com.liquidos.feature.lockscreen.BootWelcomeScreen
 import com.liquidos.feature.lockscreen.ui.AmbientLockScreen
 import com.liquidos.feature.notifications.model.NotificationCenterUiState
 import com.liquidos.feature.notifications.service.LiquidNotificationListenerService
@@ -55,10 +60,19 @@ import com.liquidos.theme.WallpaperPreset
 import com.liquidos.theme.resolveLiquidPalette
 import kotlinx.coroutines.delay
 
+private enum class StartupOverlayStage {
+    NONE,
+    BOOT_AND_HELLO,
+    FIRST_TIME_SETUP,
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val adminComponent = ComponentName(this, LuminousDeviceAdminReceiver::class.java)
+        PrivilegedOsBridge.enablePrimaryShellLockTaskIfOwner(this, adminComponent)
 
         setContent {
             val context = LocalContext.current
@@ -66,6 +80,8 @@ class MainActivity : ComponentActivity() {
             val controlsBridge = remember { SystemControlsBridge(context) }
             val recentsBridge = remember { UsageStatsRecentsBridge(context) }
             val widgetHostBridge = remember { AppWidgetHostBridge(context) }
+            val osSnapshot = remember { PrivilegedOsBridge.getHardwareSnapshot(context) }
+
             var motionPreset by remember {
                 mutableStateOf(
                     MotionPreset.entries.find { it.name == prefs.motionPresetName }
@@ -73,7 +89,13 @@ class MainActivity : ComponentActivity() {
                 )
             }
             var reducedMotion by remember { mutableStateOf(prefs.reducedMotion) }
-            var showSetupWizard by remember { mutableStateOf(!prefs.onboardingComplete) }
+            var startupStage by remember {
+                mutableStateOf(
+                    if (prefs.onboardingComplete) StartupOverlayStage.NONE
+                    else StartupOverlayStage.BOOT_AND_HELLO,
+                )
+            }
+            var profileName by remember { mutableStateOf(prefs.displayProfileName()) }
 
             DisposableEffect(widgetHostBridge) {
                 widgetHostBridge.startListening()
@@ -91,7 +113,9 @@ class MainActivity : ComponentActivity() {
             var showDesignStudio by remember { mutableStateOf(false) }
             var showNotifications by remember { mutableStateOf(false) }
             var showControlCenter by remember { mutableStateOf(false) }
-            var showSettings by remember { mutableStateOf(false) }
+            var showSettings by remember {
+                mutableStateOf(intent?.getStringExtra("com.luminous.extra.OPEN_SECTION") == "settings")
+            }
             var showLockScreen by remember { mutableStateOf(false) }
             var showHealthSheet by remember { mutableStateOf(false) }
 
@@ -187,7 +211,7 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
-                    if (!showLockScreen) {
+                    if (!showLockScreen && startupStage == StartupOverlayStage.NONE) {
                         DynamicIslandCapsule(
                             uiState = DynamicIslandUiState(
                                 activity = islandActivity,
@@ -283,6 +307,8 @@ class MainActivity : ComponentActivity() {
                             hasUsageAccess = recentsBridge.hasUsageAccess(),
                             motionPresetLabel = motionPreset.displayName,
                             reducedMotion = reducedMotion,
+                            profileName = profileName,
+                            osModeLabel = osSnapshot.privilegeMode.label,
                             onToggleDarkMode = {
                                 darkMode = it
                                 prefs.darkMode = it
@@ -320,6 +346,16 @@ class MainActivity : ComponentActivity() {
                             },
                             onOpenSystemHealth = { showHealthSheet = true },
                             onOpenSystemSettings = { controlsBridge.openSystemSettings() },
+                            onReplayFirstBootSetup = {
+                                prefs.resetSetupForReboot()
+                                showSettings = false
+                                startupStage = StartupOverlayStage.BOOT_AND_HELLO
+                            },
+                            onRebootDevice = {
+                                if (!PrivilegedOsBridge.rebootDevice(context, adminComponent)) {
+                                    controlsBridge.openSystemSettings()
+                                }
+                            },
                             onClose = { showSettings = false },
                         )
                     }
@@ -347,6 +383,7 @@ class MainActivity : ComponentActivity() {
                             onUnlock = { showLockScreen = false },
                         )
                     }
+
                     AnimatedVisibility(
                         visible = showHealthSheet,
                         enter = LiquidMotion.modalSheetEnter(motionPreset, reducedMotion),
@@ -359,46 +396,55 @@ class MainActivity : ComponentActivity() {
                                 hasWriteSettings = controlsBridge.canWriteSettings(),
                                 hasOverlayPermission = DynamicIslandOverlayPermission.canDrawOverlays(context),
                                 hasUsageAccess = recentsBridge.hasUsageAccess(),
+                                privilegeMode = osSnapshot.privilegeMode,
+                                hasWriteSecureSettings = osSnapshot.hasWriteSecureSettings,
+                                isDeviceProvisioned = osSnapshot.isDeviceProvisioned,
                             ),
                             onClose = { showHealthSheet = false },
                         )
                     }
+
                     AnimatedVisibility(
-                        visible = showSetupWizard,
+                        visible = startupStage == StartupOverlayStage.BOOT_AND_HELLO,
                         enter = LiquidMotion.modalSheetEnter(motionPreset, reducedMotion),
                         exit = LiquidMotion.modalSheetExit(motionPreset, reducedMotion),
                     ) {
-                        LumenSetupScreen(
-                            darkMode = darkMode,
-                            wallpaperPreset = wallpaperPreset,
-                            motionPreset = motionPreset,
-                            isDefaultHome = launcherState.isDefaultHome,
-                            hasNotificationAccess = LiquidNotificationListenerService.isAccessGranted(context),
-                            hasUsageAccess = recentsBridge.hasUsageAccess(),
-                            onSelectDarkMode = {
-                                darkMode = it
-                                prefs.darkMode = it
+                        BootWelcomeScreen(
+                            onFinished = {
+                                startupStage = StartupOverlayStage.FIRST_TIME_SETUP
                             },
-                            onSelectWallpaper = {
-                                wallpaperPreset = it
-                                prefs.wallpaperName = it.name
-                            },
-                            onSelectMotionPreset = {
-                                motionPreset = it
-                                prefs.motionPresetName = it.name
-                            },
-                            onRequestHomeRole = {
-                                launcherViewModel.getRequestHomeRoleIntent()?.let { homeRoleLauncher.launch(it) }
-                            },
-                            onOpenNotificationSettings = {
-                                context.startActivity(LiquidNotificationListenerService.createAccessSettingsIntent(context))
-                            },
-                            onOpenUsageAccessSettings = {
-                                context.startActivity(recentsBridge.createUsageAccessIntent())
-                            },
-                            onComplete = {
+                        )
+                    }
+
+                    AnimatedVisibility(
+                        visible = startupStage == StartupOverlayStage.FIRST_TIME_SETUP,
+                        enter = LiquidMotion.modalSheetEnter(motionPreset, reducedMotion),
+                        exit = LiquidMotion.modalSheetExit(motionPreset, reducedMotion),
+                    ) {
+                        LuminousFirstTimeSetupScreen(
+                            onOpenWifiSettings = { PrivilegedOsBridge.openWifiSetup(context) },
+                            onOpenMobileSettings = { PrivilegedOsBridge.openMobileNetworkSetup(context) },
+                            onOpenDateTimeSettings = { PrivilegedOsBridge.openDateTimeSettings(context) },
+                            onFinished = { profile ->
+                                prefs.setupLanguage = profile.language
+                                prefs.setupRegion = profile.region
+                                prefs.setupFirstName = profile.firstName
+                                prefs.setupLastName = profile.lastName
+                                prefs.setupWifiNetwork = profile.wifiNetwork
+                                prefs.setupSimMode = profile.simMode
+                                prefs.setupAutoDateTime = profile.autoDateTime
+                                prefs.setup24Hour = profile.use24Hour
+                                prefs.setupAccountEmail = profile.accountEmail
+                                prefs.setupIsGuest = profile.isGuest
                                 prefs.onboardingComplete = true
-                                showSetupWizard = false
+
+                                profileName = prefs.displayProfileName()
+                                PrivilegedOsBridge.set24HourTimeFormat(context, profile.use24Hour)
+                                PrivilegedOsBridge.markDeviceProvisioned(
+                                    context = context,
+                                    setupWizardComponent = ComponentName(context, SetupWizardActivity::class.java),
+                                )
+                                startupStage = StartupOverlayStage.NONE
                             },
                         )
                     }

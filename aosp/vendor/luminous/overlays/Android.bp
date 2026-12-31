@@ -1,0 +1,24 @@
+//
+// LUMINOUS OS — Runtime Resource Overlays (Android 15)
+//
+
+runtime_resource_overlay {
+    name: "LuminousFrameworkOverlay",
+    theme: "LuminousFrameworkOverlay",
+    product_specific: true,
+    sdk_version: "current",
+}
+
+runtime_resource_overlay {
+    name: "LuminousSystemUIOverlay",
+    theme: "LuminousSystemUIOverlay",
+    product_specific: true,
+    sdk_version: "current",
+}
+
+runtime_resource_overlay {
+    name: "LuminousSettingsOverlay",
+    theme: "LuminousSettingsOverlay",
+    product_specific: true,
+    sdk_version: "current",
+}

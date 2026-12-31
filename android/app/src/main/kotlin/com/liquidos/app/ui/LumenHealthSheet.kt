@@ -36,7 +36,7 @@ import com.liquidos.systemintegration.health.LumenSystemHealth
 import com.liquidos.theme.LiquidThemeDefaults
 
 /**
- * Diagnostics sheet rendering real-time Tier A / B / C readiness from [LumenSystemHealth].
+ * Diagnostics sheet rendering real-time OS privilege mode and Tier A / B / C readiness.
  */
 @Composable
 fun LumenHealthSheet(
@@ -62,13 +62,13 @@ fun LumenHealthSheet(
         ) {
             Column {
                 Text(
-                    text = "System Readiness",
+                    text = "OS System Readiness",
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     color = palette.onSurfacePrimary,
                 )
                 Text(
-                    text = "Non-root Android capability status",
+                    text = health.privilegeMode.label,
                     fontSize = 13.sp,
                     color = palette.onSurfaceTertiary,
                 )
@@ -87,13 +87,13 @@ fun LumenHealthSheet(
 
         items.forEach { item ->
             val icon = when {
-                item.tier == CapabilityTier.PRIVILEGED_SYSTEM -> Icons.Rounded.Info
                 item.isReady -> Icons.Rounded.CheckCircle
+                item.tier == CapabilityTier.TIER_C_PRIVILEGED_ROM -> Icons.Rounded.Info
                 else -> Icons.Rounded.Warning
             }
             val tint = when {
-                item.tier == CapabilityTier.PRIVILEGED_SYSTEM -> Color(0xFF8E8E93)
                 item.isReady -> Color(0xFF34C759)
+                item.tier == CapabilityTier.TIER_C_PRIVILEGED_ROM -> Color(0xFF8E8E93)
                 else -> Color(0xFFFF9500)
             }
 

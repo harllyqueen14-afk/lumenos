@@ -1,0 +1,3 @@
+# Allow privileged LUMINOUS OS apps and SystemUI to read LUMINOUS system properties
+get_prop(priv_app, luminous_prop)
+get_prop(system_app, luminous_prop)

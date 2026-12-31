@@ -1,0 +1,19 @@
+//
+// LUMINOUS OS — System Settings Integration Extension (Android 15)
+// Injects LUMINOUS OS preferences entry into AOSP Settings via IA_SETTINGS intent metadata.
+//
+
+android_app {
+    name: "LuminousSettingsProvider",
+    srcs: ["src/**/*.kt"],
+    manifest: "AndroidManifest.xml",
+    certificate: "platform",
+    privileged: true,
+    sdk_version: "system_current",
+    optimize: {
+        enabled: false,
+    },
+    static_libs: [
+        "LuminousCompanionBridge",
+    ],
+}

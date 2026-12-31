@@ -1,0 +1,30 @@
+//
+// LUMINOUS OS — Primary System Shell (Home, SetupWizard, Control Center, Notifications, Lock Companion)
+//
+// REQUIREMENT BEFORE RUNNING SOONG (`m`):
+//   prebuilt/LuminousOS.apk is NOT checked in because Android SDK / Gradle are not present
+//   in this web container. Build it locally from /android:
+//     gradle :app:assembleAospSystemRelease   (or open /android in Android Studio)
+//   Then run:
+//     ./aosp/vendor/luminous/scripts/integrate_aosp.sh <AOSP_ROOT> --apk <path/to/app-aospSystem-release-unsigned.apk>
+//
+
+android_app_import {
+    name: "LuminousSystemShell",
+    apk: "prebuilt/LuminousOS.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: true,
+    },
+    overrides: [
+        "Launcher3",
+        "Launcher3QuickStep",
+        "Launcher3Go",
+        "Provision",
+    ],
+    required: [
+        "privapp-permissions-luminous.xml",
+        "luminous-sysconfig.xml",
+    ],
+}

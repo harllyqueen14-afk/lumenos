@@ -1,0 +1,17 @@
+//
+// LUMINOUS OS — SystemUI Support Library (Android 15 Soong Module)
+//
+// Imported cleanly by frameworks/base/packages/SystemUI/Android.bp via:
+//   static_libs: ["//vendor/luminous/patches/systemui_src:LuminousSystemUISupport"]
+// (Uses standard Soong cross-namespace visibility; no forbidden `..` path traversal.)
+//
+
+android_library {
+    name: "LuminousSystemUISupport",
+    srcs: ["com/**/*.kt"],
+    sdk_version: "system_current",
+    visibility: [
+        "//frameworks/base/packages/SystemUI:__subpackages__",
+        "//vendor/luminous:__subpackages__",
+    ],
+}

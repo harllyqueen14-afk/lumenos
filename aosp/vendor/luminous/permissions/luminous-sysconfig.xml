@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+    <!-- Exempt LUMINOUS OS shell & settings extension from background Doze restrictions -->
+    <allow-in-power-save package="com.liquidos.os" />
+    <allow-in-data-usage-save package="com.liquidos.os" />
+    <allow-in-power-save package="com.luminous.settings.provider" />
+    <allow-in-power-save package="com.liquidos.app" />
+</config>
